@@ -213,8 +213,6 @@ def build_all_Hs_calc_OP(universe_woH, ts, dic_lipid, dic_Cname2Hnames, universe
 
     # Loop over all atoms in the universe without H.
     for atom in universe_woH.atoms:
-        # Update the position of the current atom in the universe with H.
-        universe_wH.coord.positions[row_index_coor_array, :] = atom.position
         row_index_coor_array += 1
 
         # Build new H(s)?
@@ -223,15 +221,12 @@ def build_all_Hs_calc_OP(universe_woH, ts, dic_lipid, dic_Cname2Hnames, universe
             # Retrieve the index of the first atom in the current residue
             # Test to avoid refreshing it at every step of the loop
             if resid != atom.residue.resid:
-                resid = atom.residue.resid
                 ix_first_atom_res = atom.residue.atoms[0].ix
 
             # Retrieve helpers coordinates
             if len(dic_lipid_indexes[atom.name]) == 6:
-                typeofH2build, _, _, _, helper1_ix, helper2_ix = dic_lipid_indexes[atom.name]
                 helper3_coor = None
             else:
-                typeofH2build, _, _, _, _, helper1_ix, helper2_ix, helper3_ix = dic_lipid_indexes[atom.name]
                 helper3_coor = ts[helper3_ix + ix_first_atom_res]
 
             # Faster to retrieve the coordinates from ts than from universe_woH.atoms.positions
@@ -255,10 +250,6 @@ def build_all_Hs_calc_OP(universe_woH, ts, dic_lipid, dic_Cname2Hnames, universe
                 ####
                 if (atom.name, Hname) in dic_OP:
                     op = geo.calc_OP(atom.position, H_coor)
-                    # We should get here the index of the residue in dic_OP.
-                    # For that we can use dic_corresp_numres_index_dic_OP
-                    # (key: resnum in pdb, value: index residue in dic_OP).
-                    lipid_ix = dic_corresp_numres_index_dic_OP[atom.resid]
                     # OLD way: dic_OP[(atom.name, Hname)].append(op)
                     if (atom.name, Hname) in dic_OP:
                         dic_OP[(atom.name, Hname)][lipid_ix].append(op)
