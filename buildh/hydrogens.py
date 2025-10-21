@@ -63,26 +63,53 @@ def get_CH2(atom, helper1, helper2):
         Coordinates of the two hydrogens:
         ([x_H1, y_H1, z_H1], [x_H2, y_H2, z_H2]).
     """
-    # atom->helper1 vector.
-    v2 = geo.normalize(helper1 - atom)
-    # atom->helper2 vector.
-    v3 = geo.normalize(helper2 - atom)
-    # Vector orthogonal to the helpers/atom plane.
-    #v4 = normalize(np.cross(v3, v2))
-    v4 = geo.normalize(geo.cross_product(v3, v2))
-    # Rotation axis is atom->helper1 vec minus atom->helper2 vec.
-    rotation_axis = geo.normalize(v2 - v3)
-    # Vector to be rotated by theta/2, perpendicular to rotation axis and v4.
-    #vec_to_rotate = normalize(np.cross(v4, rotation_axis))
-    vec_to_rotate = geo.normalize(geo.cross_product(v4, rotation_axis))
-    # Reconstruct the two hydrogens.
-    unit_vect_H1 = geo.apply_rotation(vec_to_rotate, rotation_axis,
-                                      -TETRAHEDRAL_ANGLE/2)
-    hcoor_H1 = LENGTH_CH_BOND * unit_vect_H1 + atom
-    unit_vect_H2 = geo.apply_rotation(vec_to_rotate, rotation_axis,
-                                      TETRAHEDRAL_ANGLE/2)
-    hcoor_H2 = LENGTH_CH_BOND * unit_vect_H2 + atom
-    return (hcoor_H1, hcoor_H2)
+    # Calculate vectors from atom to helpers
+    v1 = geo.normalize(helper1 - atom)
+    v2 = geo.normalize(helper2 - atom)
+    
+    # Find the bisector direction (opposite to the average of the two bonds)
+    bisector = geo.normalize(v1 + v2)
+    bisector_direction = -bisector  # Point away from helpers
+    
+    # Find a vector perpendicular to the bisector in the plane of the three atoms
+    # This will be our rotation axis
+    cross_v = geo.cross_product(v1, v2)
+    if np.linalg.norm(cross_v) < 1e-10:
+        # Helpers are collinear, need to find an arbitrary perpendicular
+        if abs(bisector_direction[0]) < 0.9:
+            perp = np.array([1.0, 0.0, 0.0])
+        else:
+            perp = np.array([0.0, 1.0, 0.0])
+        rotation_axis = geo.normalize(geo.cross_product(bisector_direction, perp))
+    else:
+        # Use the cross product of the two helper vectors as rotation axis
+        rotation_axis = geo.normalize(cross_v)
+    
+    # Calculate the angle to rotate from the bisector to get tetrahedral geometry
+    # For tetrahedral geometry, the angle between the bisector and each H should be
+    # such that the H-C-helper angle is tetrahedral
+    theta = np.arccos(np.cos(TETRAHEDRAL_ANGLE) / np.sqrt(1 + 2*np.dot(v1, v2) + 2*np.cos(TETRAHEDRAL_ANGLE)*np.sqrt((1 + np.dot(v1, v2))/2)))
+    
+    # For CH2, we need a simpler approach
+    # The angle between the bisector and each hydrogen should be such that
+    # the H-C-helper angles are tetrahedral
+    
+    # Calculate the angle between helpers
+    helper_angle = geo.calc_angle(helper1, atom, helper2)
+    
+    # For tetrahedral geometry, if we have angle α between helpers,
+    # the angle from bisector to each H is calculated to make H-C-helper = tetrahedral
+    theta = np.arccos((np.cos(TETRAHEDRAL_ANGLE) + np.cos(helper_angle/2)) / np.sin(helper_angle/2))
+    
+    # Create the two hydrogens by rotating the bisector direction
+    unit_vect_H1 = geo.apply_rotation(bisector_direction, rotation_axis, theta)
+    unit_vect_H2 = geo.apply_rotation(bisector_direction, rotation_axis, -theta)
+    
+    # Calculate final coordinates
+    coor_H1 = LENGTH_CH_BOND * unit_vect_H1 + atom
+    coor_H2 = LENGTH_CH_BOND * unit_vect_H2 + atom
+    
+    return coor_H1, coor_H2
 
 
 def get_CH3(atom, helper1, helper2):
