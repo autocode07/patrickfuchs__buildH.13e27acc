@@ -107,7 +107,6 @@ def build_system_hydrogens(universe_woH, dic_lipid, dic_Cname2Hnames, dic_lipid_
     for atom in universe_woH.atoms:
         resnum = atom.resnum
         resname = atom.resname
-        name = atom.name
         # Append atom to the new list.
         # 0      1       2        3       4  5  6
         # atnum, atname, resname, resnum, x, y, z
@@ -120,7 +119,6 @@ def build_system_hydrogens(universe_woH, dic_lipid, dic_Cname2Hnames, dic_lipid_
             # helperX_ix is the index of the helper inside one residue.
             if len(dic_lipid_indexes[atom.name]) == 6:
                 typeofH2build, _, _, _, helper1_ix, helper2_ix = dic_lipid_indexes[atom.name]
-                helper3_coor = None
             else:
                 typeofH2build, _, _, _, _, helper1_ix, helper2_ix, helper3_ix = dic_lipid_indexes[atom.name]
                 helper3_coor = atom.residue.atoms[helper3_ix].position
