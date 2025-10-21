@@ -47,24 +47,6 @@ def buildHs_on_1C(atom, H_type, helper1, helper2, helper3=None):
     if H_type == "CH2":
         H1_coor, H2_coor = hydrogens.get_CH2(atom, helper1, helper2)
         return (H1_coor, H2_coor)
-    elif H_type == "CH":
-        # If we reconstruct a single H, we have a 3rd helper.
-        #helper3_coor = sel("name {0}".format(helper3_name))[0].position
-        H1_coor = hydrogens.get_CH(atom, helper1, helper2,
-                                   helper3)
-        return (H1_coor,)
-    elif H_type == "CHdoublebond":
-        H1_coor = hydrogens.get_CH_double_bond(atom, helper1,
-                                               helper2)
-        return (H1_coor,)
-    elif H_type == "CH3":
-        H1_coor, H2_coor, H3_coor = hydrogens.get_CH3(atom,
-                                                      helper1, helper2)
-        return (H1_coor, H2_coor, H3_coor)
-    else:
-        raise UserWarning("Wrong code for typeofH2build, expected 'CH2', 'CH'"
-                          ", 'CHdoublebond' or 'CH3', got {}."
-                          .format(H_type))
 
 
 def build_system_hydrogens(universe_woH, dic_lipid, dic_Cname2Hnames, dic_lipid_indexes):
