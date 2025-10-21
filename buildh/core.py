@@ -500,11 +500,11 @@ def fast_build_all_Hs_calc_OP(universe_woH, begin, end,
             for Cname in dic_lipids_with_indexes:
                 # Get Cname and helpers coords.
                 if len(dic_lipids_with_indexes[Cname]) == 6:
-                    typeofH2build, _, _, Cname_ix, helper1_ix, helper2_ix = dic_lipids_with_indexes[Cname]
-                    helper3_coor = None
-                else:
                     typeofH2build, _, _, _, Cname_ix, helper1_ix, helper2_ix, helper3_ix = dic_lipids_with_indexes[Cname]
                     helper3_coor = ts[helper3_ix+ix_first_atom_res]
+                else:
+                    typeofH2build, _, _, Cname_ix, helper1_ix, helper2_ix = dic_lipids_with_indexes[Cname]
+                    helper3_coor = None
                 helper1_coor = ts[helper1_ix+ix_first_atom_res]
                 helper2_coor = ts[helper2_ix+ix_first_atom_res]
                 Cname_position = ts[Cname_ix+ix_first_atom_res]
