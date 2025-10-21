@@ -119,11 +119,11 @@ def build_system_hydrogens(universe_woH, dic_lipid, dic_Cname2Hnames, dic_lipid_
             # Retrieve helpers coordinates
             # helperX_ix is the index of the helper inside one residue.
             if len(dic_lipid_indexes[atom.name]) == 6:
-                typeofH2build, _, _, _, helper1_ix, helper2_ix = dic_lipid_indexes[atom.name]
-                helper3_coor = None
-            else:
                 typeofH2build, _, _, _, _, helper1_ix, helper2_ix, helper3_ix = dic_lipid_indexes[atom.name]
                 helper3_coor = atom.residue.atoms[helper3_ix].position
+            else:
+                typeofH2build, _, _, _, helper1_ix, helper2_ix = dic_lipid_indexes[atom.name]
+                helper3_coor = None
 
             helper1_coor = atom.residue.atoms[helper1_ix].position
             helper2_coor = atom.residue.atoms[helper2_ix].position
