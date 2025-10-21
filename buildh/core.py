@@ -141,8 +141,8 @@ def build_system_hydrogens(universe_woH, dic_lipid, dic_Cname2Hnames, dic_lipid_
                 # Retrieve name of newly built H.
                 Hname = dic_Cname2Hnames[atom.name][i]
                 # Add them to newrows.
-                newrows.append([new_atom_num, Hname, resname, resnum]
-                                + list(H_coor))
+                newrows.append(list(H_coor)
+                                + [new_atom_num, Hname, resname, resnum])
                 new_atom_num += 1
 
     # Create a dataframe to store the mlc with added hydrogens.
